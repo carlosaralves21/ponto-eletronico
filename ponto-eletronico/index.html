@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Ponto Eletrônico</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho da Empresa -->
+        <div class="header">
+            <h1 id="nomeEmpresa">MINHA EMPRESA LTDA</h1>
+            <p id="cnpjEmpresa">CNPJ: 00.000.000/0001-00</p>
+            <p>Sistema de Ponto Eletrônico com Firebase</p>
+        </div>
+        
+        <!-- Seletor de Funcionário -->
+        <div class="card">
+            <h2>👥 Gerenciar Funcionários</h2>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btnSelecionarFuncionario">
+                    👤 Selecionar Funcionário
+                </button>
+                <button class="btn btn-success" id="btnNovoFuncionario">
+                    ➕ Novo Funcionário
+                </button>
+                <button class="btn btn-info" id="btnConfigFuncionario">
+                    ⚙️ Configurar Funcionário
+                </button>
+            </div>
+            <div id="funcionarioAtualInfo"></div>
+        </div>
+        
+        <!-- Dados da Empresa -->
+        <div class="card">
+            <h2>🏢 Dados da Empresa</h2>
+            <div class="grid">
+                <div class="form-group">
+                    <label>Razão Social</label>
+                    <input type="text" id="empresaNome" placeholder="Nome da empresa">
+                </div>
+                <div class="form-group">
+                    <label>CNPJ</label>
+                    <input type="text" id="empresaCNPJ" placeholder="00.000.000/0001-00">
+                </div>
+                <div class="form-group">
+                    <label>Endereço</label>
+                    <input type="text" id="empresaEndereco" placeholder="Endereço completo">
+                </div>
+            </div>
+            <button class="btn btn-primary" id="btnSalvarEmpresa">
+                💾 Salvar Dados da Empresa
+            </button>
+        </div>
+        
+        <!-- Controle de Ponto -->
+        <div class="card">
+            <h2>⏰ Controle de Ponto - <span id="nomeFuncionarioAtual">Selecione um funcionário</span></h2>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btnEntrada">
+                    📥 Entrada
+                </button>
+                <button class="btn btn-primary" id="btnSaidaAlmoco">
+                    🍽️ Saída Almoço
+                </button>
+                <button class="btn btn-primary" id="btnRetornoAlmoco">
+                    ↩️ Retorno Almoço
+                </button>
+                <button class="btn btn-primary" id="btnSaida">
+                    📤 Saída
+                </button>
+                <button class="btn btn-warning" id="btnHoraExtra">
+                    💪 Hora Extra
+                </button>
+                <button class="btn btn-danger" id="btnFalta">
+                    ❌ Falta
+                </button>
+            </div>
+            
+            <!-- Estatísticas em Tempo Real -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Funcionários Cadastrados</div>
+                    <div class="stat-value" id="totalFuncionarios">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pontos Hoje</div>
+                    <div class="stat-value" id="pontosHoje">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Status Firebase</div>
+                    <div class="stat-value" id="statusFirebase">🔄</div>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-info" id="btnRelatorioMensal">
+                    📊 Relatório Mensal Completo
+                </button>
+                <button class="btn btn-success" id="btnCalcularFolha">
+                    🧮 Calcular Folha
+                </button>
+                <button class="btn btn-warning" id="btnImprimir">
+                    🖨️ Imprimir
+                </button>
+                <button class="btn btn-danger" id="btnLimparDados">
+                    🗑️ Limpar Tudo
+                </button>
+            </div>
+            
+            <!-- Últimos Registros -->
+            <div id="registros"></div>
+        </div>
+        
+        <!-- Resultados e Relatórios -->
+        <div id="resultadoCompleto" class="resultado"></div>
+    </div>
+
+    <!-- Modal Seleção de Funcionários -->
+    <div id="modalFuncionarios" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModalFuncionarios">&times;</span>
+            <h2>👥 Selecione um Funcionário</h2>
+            <div id="listaFuncionarios"></div>
+            <button class="btn btn-primary" id="btnFecharSelecao" style="margin-top: 20px;">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Cadastro de Funcionário -->
+    <div id="modalCadastroFuncionario" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModalCadastro">&times;</span>
+            <h2>➕ Cadastrar Novo Funcionário</h2>
+            <div class="grid">
+                <div class="form-group">
+                    <label>Nome Completo *</label>
+                    <input type="text" id="novoNome" placeholder="Nome do funcionário" required>
+                </div>
+                <div class="form-group">
+                    <label>CPF</label>
+                    <input type="text" id="novoCpf" placeholder="000.000.000-00">
+                </div>
+                <div class="form-group">
+                    <label>Cargo</label>
+                    <input type="text" id="novoCargo" placeholder="Cargo/função">
+                </div>
+                <div class="form-group">
+                    <label>Salário Base (R$) *</label>
+                    <input type="text" id="novoSalario" placeholder="0,00" required>
+                </div>
+                <div class="form-group">
+                    <label>Horas Mensais</label>
+                    <input type="number" id="novoHorasBase" value="220" min="1">
+                </div>
+            </div>
+            <button class="btn btn-success" id="btnCadastrarFuncionario">
+                💾 Cadastrar Funcionário
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Configuração do Funcionário -->
+    <div id="modalConfigFuncionario" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModalConfig">&times;</span>
+            <h2>⚙️ Configurar Funcionário</h2>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Vale Transporte (R$)</label>
+                    <input type="text" id="configValeTransporte" placeholder="0,00">
+                </div>
+                <div class="form-group">
+                    <label>Vale Refeição (R$)</label>
+                    <input type="text" id="configValeRefeicao" placeholder="0,00">
+                </div>
+                <div class="form-group">
+                    <label>Gratificação com Desconto (R$)</label>
+                    <input type="text" id="configGratificacaoDesconto" placeholder="0,00">
+                </div>
+                <div class="form-group">
+                    <label>Gratificação sem Desconto (R$)</label>
+                    <input type="text" id="configGratificacaoSemDesconto" placeholder="0,00">
+                </div>
+            </div>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Hora Extra (%)</label>
+                    <input type="number" id="configPercentualHE" value="50" min="0" max="200">
+                </div>
+                <div class="form-group">
+                    <label>Horário de Entrada</label>
+                    <input type="time" id="configEntradaPadrao" value="08:00">
+                </div>
+                <div class="form-group">
+                    <label>Horário de Saída</label>
+                    <input type="time" id="configSaidaPadrao" value="17:00">
+                </div>
+            </div>
+            
+            <button class="btn btn-success" id="btnSalvarConfig">
+                💾 Salvar Configurações
+            </button>
+        </div>
+    </div>
+
+    <script type="module" src="ui/main.js"></script>
+</body>
+</html>
